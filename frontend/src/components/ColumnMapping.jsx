@@ -1,3 +1,4 @@
+import API_BASE from '../api.js';
 import React, { useState, useEffect } from 'react';
 import { ListFilter, Save } from 'lucide-react';
 import axios from 'axios';
@@ -18,7 +19,7 @@ const ColumnMapping = ({ googleToken, columns = [] }) => {
     const [isLoadingQuestions, setIsLoadingQuestions] = useState(false);
 
     useEffect(() => {
-        axios.get('http://localhost:3001/api/mapping').then(res => {
+        axios.get(`${API_BASE}/api/mapping`).then(res => {
             setMapping(res.data);
             if (res.data.formId && googleToken) {
                 fetchFormQuestions(res.data.formId, googleToken);
@@ -76,12 +77,14 @@ const ColumnMapping = ({ googleToken, columns = [] }) => {
         const newMapping = { ...mapping, formId, questionId: '' };
         setMapping(newMapping);
         fetchFormQuestions(formId);
-        try { await axios.post('http://localhost:3001/api/mapping', newMapping); } catch (err) { }
+        try {
+            await axios.post(`${API_BASE}/api/mapping`, newMapping);
+        } catch (err) { }
     };
 
     const handleSave = async () => {
         try {
-            await axios.post('http://localhost:3001/api/mapping', mapping);
+            await axios.post(`${API_BASE}/api/mapping`, mapping);
             alert("Mapping saved!");
         } catch (err) {
             console.error(err);
@@ -124,7 +127,7 @@ const ColumnMapping = ({ googleToken, columns = [] }) => {
                                     onChange={async e => {
                                         const newMapping = { ...mapping, questionId: e.target.value };
                                         setMapping(newMapping);
-                                        try { await axios.post('http://localhost:3001/api/mapping', newMapping); } catch (err) { }
+                                        try { await axios.post(`${API_BASE}/api/mapping`, newMapping); } catch (err) { }
                                     }}
                                     className="flex-1 bg-dark-900 border border-white/10 rounded-lg p-2 text-sm text-white focus:border-brand-500"
                                     disabled={isLoadingQuestions}

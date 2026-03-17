@@ -1,3 +1,4 @@
+import API_BASE from '../api.js';
 import React, { useState } from 'react';
 import axios from 'axios';
 import { Settings2, ShieldCheck, AlertCircle, Loader2, Server, KeyRound, Globe, Share2 } from 'lucide-react';
@@ -10,8 +11,8 @@ const Config = ({ smtpConfig, setSmtpConfig }) => {
         setIsTesting(true);
         setTestResult(null);
         try {
-            const res = await axios.post('http://localhost:3001/test-connection', smtpConfig);
-            await axios.post('http://localhost:3001/api/settings/smtp', smtpConfig);
+            const res = await axios.post(`${API_BASE}/test-connection`, smtpConfig);
+            await axios.post(`${API_BASE}/api/settings/smtp`, smtpConfig);
             setTestResult({ success: true, message: 'Connection successful & Configuration Saved globally.' });
         } catch (err) {
             setTestResult({

@@ -1,3 +1,4 @@
+import API_BASE from '../api.js';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Users, Activity, Link2, Copy, Power, ExternalLink, Code, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import axios from 'axios';
@@ -11,7 +12,7 @@ const InterviewDashboard = () => {
     const [lastUpdated, setLastUpdated] = useState(null);
 
     const fetchStats = useCallback(() => {
-        axios.get('http://localhost:3001/api/stats')
+        axios.get(`${API_BASE}/api/stats`)
             .then(res => {
                 setStats(res.data);
                 setLastUpdated(new Date());
@@ -20,19 +21,19 @@ const InterviewDashboard = () => {
     }, []);
 
     const fetchRegistrations = useCallback(() => {
-        axios.get('http://localhost:3001/api/registrations')
+        axios.get(`${API_BASE}/api/registrations`)
             .then(res => setRegistrations(res.data.registrations || []))
             .catch(console.error);
     }, []);
 
     const fetchWebhookStatus = useCallback(() => {
-        axios.get('http://localhost:3001/api/webhook/status')
+        axios.get(`${API_BASE}/api/webhook/status`)
             .then(res => setWebhookState(res.data))
             .catch(console.error);
     }, []);
 
     const checkAuth = useCallback(() => {
-        axios.get('http://localhost:3001/api/auth/check')
+        axios.get(`${API_BASE}/api/auth/check`)
             .then(res => setAuthStatus(res.data))
             .catch(console.error);
     }, []);
@@ -63,10 +64,10 @@ const InterviewDashboard = () => {
         setIsStartingTunnel(true);
         try {
             if (webhookState.active) {
-                await axios.post('http://localhost:3001/api/webhook/stop');
+                await axios.post(`${API_BASE}/api/webhook/stop`);
                 setWebhookState({ active: false, tunnelUrl: null });
             } else {
-                const res = await axios.post('http://localhost:3001/api/webhook/start');
+                const res = await axios.post(`${API_BASE}/api/webhook/start`);
                 setWebhookState({ active: true, tunnelUrl: res.data.url });
             }
         } catch (err) {

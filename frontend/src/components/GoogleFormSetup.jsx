@@ -1,3 +1,4 @@
+import API_BASE from '../api.js';
 import React, { useState, useEffect } from 'react';
 import { Settings2, Database, Save, CheckCircle, SaveAll, Loader2, Copy } from 'lucide-react';
 import axios from 'axios';
@@ -27,7 +28,7 @@ const GoogleFormSetup = ({ googleToken, columns = [] }) => {
 
     // 1. Fetch backend config on load
     useEffect(() => {
-        axios.get('http://localhost:3001/api/form-config').then(res => {
+        axios.get(`${API_BASE}/api/form-config`).then(res => {
             if (res.data && res.data.formId) {
                 setConfig(res.data);
                 if (googleToken) fetchFormQuestions(res.data.formId, googleToken, res.data.questions);
@@ -41,7 +42,7 @@ const GoogleFormSetup = ({ googleToken, columns = [] }) => {
 
     const fetchWebhookStatus = async () => {
         try {
-            const res = await axios.get('http://localhost:3001/api/webhook/status');
+            const res = await axios.get(`${API_BASE}/api/webhook/status`);
             setWebhookState(res.data);
         } catch (e) { console.error(e); }
     };
@@ -49,7 +50,7 @@ const GoogleFormSetup = ({ googleToken, columns = [] }) => {
     const startWebhookTunnel = async () => {
         try {
             setWebhookState({ ...webhookState, isLoading: true });
-            const res = await axios.post('http://localhost:3001/api/webhook/start');
+            const res = await axios.post(`${API_BASE}/api/webhook/start`);
             if (res.data.success) {
                 setWebhookState({ active: true, tunnelUrl: res.data.url });
             }
@@ -64,7 +65,7 @@ const GoogleFormSetup = ({ googleToken, columns = [] }) => {
 
         try {
             setWebhookState(prev => ({ ...prev, isInstalling: true }));
-            const res = await axios.post('http://localhost:3001/api/forms/setup-webhook', {
+            const res = await axios.post(`${API_BASE}/api/forms/setup-webhook`, {
                 formId: config.formId,
                 tunnelUrl: webhookState.tunnelUrl + '/api/webhook/submit'
             });
@@ -99,7 +100,7 @@ const GoogleFormSetup = ({ googleToken, columns = [] }) => {
         if (!formId || !token) return;
         setIsLoadingQuestions(true);
         try {
-            const res = await axios.get(`http://localhost:3001/api/forms/questions?formId=${formId}&token=${token}`);
+            const res = await axios.get(`${API_BASE}/api/forms/questions?formId=${formId}&token=${token}`);
             if (res.data && res.data.questions) {
                 setFormQuestions(res.data.questions);
 
@@ -193,7 +194,7 @@ const GoogleFormSetup = ({ googleToken, columns = [] }) => {
     const saveConfiguration = async () => {
         console.log("Attempting to save configuration to backend...", config);
         try {
-            const res = await axios.post('http://localhost:3001/api/form-config', config);
+            const res = await axios.post(`${API_BASE}/api/form-config`, config);
             console.log("Backend response:", res.data);
             alert("Google Form Automation Configuration Saved Successfully!");
         } catch (err) {

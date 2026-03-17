@@ -1,3 +1,4 @@
+import API_BASE from '../api.js';
 import React, { useState, useEffect } from 'react';
 import { Calendar, Plus, Trash2, Save, Trash, Download, RefreshCw } from 'lucide-react';
 import axios from 'axios';
@@ -15,7 +16,7 @@ const SlotManagement = ({ googleToken }) => {
     const handleImportChoices = async () => {
         setIsImporting(true);
         try {
-            const res = await axios.get(`http://localhost:3001/api/forms/choices?token=${googleToken || ''}`);
+            const res = await axios.get(`${API_BASE}/api/forms/choices?token=${googleToken || ''}`);
             const defaultDate = new Date().toISOString().split('T')[0];
             setImportedChoices(res.data.choices.map(c => ({
                 name: c,
@@ -36,7 +37,7 @@ const SlotManagement = ({ googleToken }) => {
                     alert('All imported slots require a date before saving.');
                     return;
                 }
-                await axios.post('http://localhost:3001/api/slots', choice);
+                await axios.post(`${API_BASE}/api/slots`, choice);
             }
             setImportedChoices([]);
             fetchSlots();
@@ -47,7 +48,7 @@ const SlotManagement = ({ googleToken }) => {
 
     const fetchSlots = async () => {
         try {
-            const res = await axios.get('http://localhost:3001/api/slots');
+            const res = await axios.get(`${API_BASE}/api/slots`);
             setSlots(res.data);
         } catch (err) {
             console.error(err);
@@ -57,7 +58,7 @@ const SlotManagement = ({ googleToken }) => {
     const handleAddSlot = async () => {
         if (!newSlot.name || !newSlot.date) return alert("Name and Date are required");
         try {
-            await axios.post('http://localhost:3001/api/slots', newSlot);
+            await axios.post(`${API_BASE}/api/slots`, newSlot);
             setNewSlot({ name: '', date: '', duration: 30, maxCapacity: 5 });
             fetchSlots();
         } catch (err) {
@@ -67,7 +68,7 @@ const SlotManagement = ({ googleToken }) => {
 
     const handleDelete = async (id) => {
         try {
-            await axios.delete(`http://localhost:3001/api/slots/${id}`);
+            await axios.delete(`${API_BASE}/api/slots/${id}`);
             fetchSlots();
         } catch (err) {
             console.error(err);

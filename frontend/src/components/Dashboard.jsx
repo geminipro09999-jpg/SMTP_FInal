@@ -1,3 +1,4 @@
+import API_BASE from '../api.js';
 import React, { useState, useEffect } from 'react';
 import { Play, CheckCircle, AlertCircle, RefreshCw, Eye, XOctagon, Database } from 'lucide-react';
 import axios from 'axios';
@@ -44,7 +45,7 @@ const Dashboard = ({ data, emailColumn, emailTemplate, smtpConfig, columns, goog
         if (campaignStatus === 'SENDING' || campaignStatus === 'COMPLETE') {
             interval = setInterval(async () => {
                 try {
-                    const res = await axios.get('http://localhost:3001/campaign/status');
+                    const res = await axios.get(`${API_BASE}/campaign/status`);
                     if (res.data && res.data.results) {
                         setLiveResults(res.data.results);
 
@@ -91,7 +92,7 @@ const Dashboard = ({ data, emailColumn, emailTemplate, smtpConfig, columns, goog
         }));
 
         try {
-            await axios.post('http://localhost:3001/send-campaign', {
+            await axios.post(`${API_BASE}/send-campaign`, {
                 host: smtpConfig.host,
                 port: smtpConfig.port,
                 secure: smtpConfig.secure,
@@ -110,7 +111,7 @@ const Dashboard = ({ data, emailColumn, emailTemplate, smtpConfig, columns, goog
     const handleScanBounces = async () => {
         setIsScanningBounces(true);
         try {
-            const res = await axios.get('http://localhost:3001/api/campaign/check-bounces');
+            const res = await axios.get(`${API_BASE}/api/campaign/check-bounces`);
             if (res.data.success) {
                 setLiveResults(res.data.results);
                 alert(`Found ${res.data.bounceCount} bounces!`);
@@ -124,7 +125,7 @@ const Dashboard = ({ data, emailColumn, emailTemplate, smtpConfig, columns, goog
     const handleScanReplies = async () => {
         setIsScanningReplies(true);
         try {
-            const res = await axios.get('http://localhost:3001/api/campaign/check-replies');
+            const res = await axios.get(`${API_BASE}/api/campaign/check-replies`);
             if (res.data.success) {
                 setLiveResults(res.data.results);
                 alert(`Found ${res.data.replyCount} replies!`);

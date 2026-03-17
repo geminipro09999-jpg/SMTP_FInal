@@ -1,3 +1,4 @@
+import API_BASE from './api.js';
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
@@ -29,7 +30,7 @@ function App() {
   // Sync googleToken to backend for webhooks
   useEffect(() => {
     if (googleToken) {
-      axios.post('http://localhost:3001/api/settings/google-token', { token: googleToken }).catch(console.error);
+      axios.post(`${API_BASE}/api/settings/google-token`, { token: googleToken }).catch(console.error);
     }
   }, [googleToken]);
 
